@@ -11,7 +11,7 @@ add_library(
 add_executable(
         dipole
         dipoles.cpp
-        int.cpp
+        main.cpp
         fourier.c
         #libFcompat.c
 )	
