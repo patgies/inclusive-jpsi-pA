@@ -74,6 +74,20 @@ double W(int kappa, double m, double p,  double lr, double lrp, double rx, doubl
 }
 
 
+// Gaussian quadrupole at finite Nc (CF=4/3)
+double QuadrupoleFull(double Dr, double Drp, double D1, double D2, double D3, double D4)
+{
+    double fm = std::log( Dr*Drp / (D3*D4));
+    double fl = std::log( D1*D2 / (D3*D4));
+    double delta = std::sqrt( fm*fm + (4./9.)*  fl * std::log( D1*D2 / (Dr*Drp)) );
+    double e1 = std::exp((9./16.) * delta);
+    double e2 = std::exp( (-9./16.) * delta);
+    double e3 = std::exp( ((-9./16.) * fm) + ((1./8.) * fl) );            //CF=4/3
+
+    return (Dr * Drp) *  ( ( (delta + fm)/(2.*delta) - (fl/delta))*e1 + ((delta-fm)/(2.*delta) + fl/delta)*e2 ) * e3;
+}
+
+
 int integrand_cuba(const int *ndim, const double x[],
   const int *ncomp, double f[], void *userdata)
 {
@@ -145,19 +159,10 @@ double integrand(double* vec, size_t dim, void* p)
  
  
     //Quadrupole
-    
-    double fm = std::log( Dr*Drp / (D3*D4));    
-    double fl = std::log( D1*D2 / (D3*D4));
-    double delta = std::sqrt( fm*fm + (4./9.)*  fl * std::log( D1*D2 / (Dr*Drp)) );
-    double e1 = std::exp((9./16.) * delta);
-    double e2 = std::exp( (-9./16.) * delta);
-    double e3 = std::exp( ((-9./16.) * fm) + ((1./8.) * fl) );            //CF=4/3
- 
-    
-    double Q = (Dr * Drp) *  ( ( (delta + fm)/(2.*delta) - (fl/delta))*e1 + ((delta-fm)/(2.*delta) + fl/delta)*e2 ) * e3; 
-    
-   
-    
+
+    double Q = par->largeNc ? QuadrupoleLargeNc(Dr, Drp, D1, D2, D3, D4)
+                            : QuadrupoleFull(Dr, Drp, D1, D2, D3, D4);
+
     if (std::isnan(Q) or isinf(Q)) {
         //cerr << "NaN with D1=" << D1 << " D2=" << D2 <<" D3=" << D3 << " D4="<< D4  << endl;
         //outputFile << "NaN detected in Q calculation." << D3<<""<< D4<< std::endl;

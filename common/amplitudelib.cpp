@@ -9,10 +9,15 @@
 #include <string>
 #include <cmath>
 #include <gsl/gsl_roots.h>
+#include <gsl/gsl_integration.h>
+#include <gsl/gsl_sf_bessel.h>
 #include <gsl/gsl_min.h>
 #include <string>
 #include <sstream>
-
+extern "C"
+{
+#include "fourier.h"
+}
 
 #include <algorithm>
 
@@ -65,6 +70,7 @@ AmplitudeLib::AmplitudeLib(std::string datafile)
         << " (AmplitudeLib v. " << AMPLITUDELIB_VERSION << ")" ;
     info_string = ss.str();
     
+    ft = ACC_SERIES;
     
 }
 
@@ -138,9 +144,8 @@ AmplitudeLib::~AmplitudeLib()
  */
 double AmplitudeLib::N(double r, double xbj)
 {
-    
-     //double Qs=1; 
-     //return 1.-std::exp(-r*r*Qs*Qs/4.);
+    //double Qs=1.; 
+    //return 1.-std::exp(-r*r*Qs*Qs/4.);
     
     if (isnan(r) or isinf(r))
     {
@@ -405,6 +410,7 @@ void AmplitudeLib::InitializeInterpolation(double xbj)
         if (i==0) tmpr*=1.0001; if (i==rpoints-1) tmpr*=0.9999;
         tmpnarray[i] = N(tmpr, xbj);
     }
+    //cout << "Constrcut new interpolator " << endl;
     interpolator = new Interpolator(tmprarray, tmpnarray, rpoints);
 
     interpolator->Initialize();
@@ -523,4 +529,100 @@ double AmplitudeLib::YValue(int yind)
         exit(1);
     }
     return yvals[yind];
+}
+
+/*
+ * FT S=1-N to the k-space
+ * S(k) = \int d^2 r exp(ik.r) (1-N(r))^power
+ *  = (2\pi) \int dr r BesselJ[0,k*r] * (1-N(r))^power
+ * 
+ * Note: for performance reasons it is probably a good idea to
+ * call AmplitudeLib::InitializeInterpolation(y) before this
+ *
+ * if adjoint==true, then use adjoint representation for N
+ * Default value for adjoint is false
+ * 
+ * Default value for power is 1.0
+ */
+
+struct N_k_helper
+{
+    double xbj; double kt; double power;
+    bool adjoint;
+    AmplitudeLib* N;
+};
+double S_k_helperf(double r, void* p);
+double AmplitudeLib::S_k(double kt, double xbj, Representation rep, double pow)
+{
+	SetOutOfRangeErrors(false);
+	if (!InterpolatorInitialized(xbj))
+		cerr << "Interpolator is not initialized and we are calculating S_k, are you sure? "
+			<< "(interpolator y: " << interpolator_xbj << ", asked x=" << xbj <<") "
+			<< LINEINFO << endl;
+	
+    // Some initialisation stuff -
+    //set_fpu_state();
+    //init_workspace_fourier(1000);   // number of bessel zeroes, max 2000
+    
+    N_k_helper par;
+    par.xbj=xbj; par.N=this; par.kt=kt;  par.power=pow;
+
+    if (rep==ADJOINT)
+        par.adjoint=true;
+    else
+        par.adjoint=false;
+
+    double result=0;
+
+    if (kt < 1e-3  or GetFTMethod()==GSL)  // k_T \approx 0 -> integrate just \int d^2 r S(r)^power
+    {
+        gsl_function fun; fun.function=S_k_helperf;
+        fun.params=&par;
+    
+
+        double abserr; 
+        gsl_integration_workspace* ws = gsl_integration_workspace_alloc(1000);
+		int status = gsl_integration_qag(&fun, MinR(), MaxR(), 0, 0.0001,
+			1000, GSL_INTEG_GAUSS51, ws, &result, &abserr);
+		gsl_integration_workspace_free(ws);
+        //int status = gsl_integration_qng(&fun, MinR(), MaxR(),
+        //    0, 0.01,  &result, &abserr, &eval);
+        if (status)
+        {
+            //cerr << "S_k integral failed at " << LINEINFO <<", x=" << xbj
+            //<< " k_T=" << kt << ", adjoint: " << par.adjoint << " relerr " << std::abs(abserr/result) << endl;
+        }
+    }
+    else
+        result = fourier_j0(kt,S_k_helperf,&par);
+        
+        
+    if (result<0){
+		//cerr << "S_k transfer is negative=" << result*2.0*M_PI <<", kt=" << kt <<", x=" << xbj <<", adj: " << par.adjoint <<", power=" << pow << " " << LINEINFO << endl;
+    }
+    return result*2.0*M_PI; 
+}
+
+double S_k_helperf(double r, void* p)
+{
+    N_k_helper* par = (N_k_helper*) p;
+    double result;
+    if (!par->adjoint)
+    {
+        if (r > par->N->MaxR()) return 0;
+        result = r*std::pow(par->N->S(r, par->xbj), par->power);
+    }
+    else
+    {
+        double s_a = 1.0 - par->N->N_A(r, par->xbj); // S in adjoint rep
+        if (s_a < 0 ) s_a=0;
+        if (s_a >1.0) s_a=1.0;
+        result = r*std::pow(s_a, par->power);
+    }
+    
+    // J0 is in fourier_j0() fun
+    if (par->N->GetFTMethod()==GSL)		// not using fourier_j0
+		result *= gsl_sf_bessel_J0(par->kt*r);
+
+    return result;
 }

@@ -17,7 +17,7 @@
 using namespace std;
 
 
-// Usage: ./dipole pt [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV] [-calls n]
+// Usage: ./jpsi_octet pt [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV] [-calls n]
 //                    [-skpoints n] [-skkmax GeV] [-skzerotail 0|1] [-checksk 0|1] [-ftprec eps]
 // Defaults reproduce the previous hardcoded setup (proton mve, 8160 GeV, y=2.25, kappa=6, mc=1.5, 1e4 calls).
 
