@@ -33,7 +33,9 @@ double besselFunction(double nu, double x)
 
 }
 
-// Functions for specific quantum state in appendix (B.1.2) 
+// Functions for specific quantum state in appendix (B.1.2) of arXiv:1309.7337v2:
+// collinear W~^kappa (eq. B79) with X~^-1 -> 2 dZ~0/dr^2 = den1, X~^-2 -> 2 dZ~1/dr^2 = den3
+// (primed: den2, den4), l.l' -> r.r' = fact, p.l -> p rx (p along x). For 3S1, X~^-1 -> Z~0 = K0(mr).
      
 double W(int kappa, double m, double p,  double lr, double lrp, double rx, double rpx, double ry, double rpy)    // p=px!
 { 
@@ -53,11 +55,14 @@ double W(int kappa, double m, double p,  double lr, double lrp, double rx, doubl
     }
     if (kappa == 3)   //3P1
     {
-       return ((2.*fact)/(3.*m*m*m))*( (den1*den2) - (m*m*( den1*den4 + den2*den3)) + (((m*m*m*m) + (m*m*p*rx*p*rpx/(2.*fact)) )/(den3*den4))  );
+       // fact multiplied through: the p-term has (p.r)(p.r')/(r.r'), which gives inf*0 = NaN at r.r'=0
+       return (2./(3.*m*m*m))*( fact*( den1*den2 - m*m*( den1*den4 + den2*den3) + m*m*m*m*den3*den4 )
+                                + 0.5*m*m*p*p*rx*rpx*den3*den4 );
     }
     if (kappa == 4)   //3P2
     {
-       return ((2.*fact)/(15.*m*m*m))*( den1*den2 - m*m*( den1*den4 + den2*den3) + ((7.*m*m*m*m) + (3.*m*m*p*rx*p*rpx/(2.*fact)) )/(den3*den4));
+       return (2./(15.*m*m*m))*( fact*( den1*den2 - m*m*( den1*den4 + den2*den3) + 7.*m*m*m*m*den3*den4 )
+                                 + 1.5*m*m*p*p*rx*rpx*den3*den4 );
     }
     
     if (kappa == 5)  //1S0
