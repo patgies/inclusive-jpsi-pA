@@ -12,13 +12,13 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # Dipole amplitude library shared by both channels (BK data files, interpolation, S(r), S_k)
 add_library(amplitude STATIC
-    common/amplitudelib.cpp
-    common/datafile.cpp
-    common/interpolation.cpp
-    common/tools.cpp
-    common/fourier.c
+    lib/amplitudelib.cpp
+    lib/datafile.cpp
+    lib/interpolation.cpp
+    lib/tools.cpp
+    lib/fourier.c
 )
-target_include_directories(amplitude PUBLIC common)
+target_include_directories(amplitude PUBLIC lib)
 target_link_libraries(amplitude PUBLIC GSL::gsl GSL::gslcblas)
 
 # Prebuilt Cuba library (Suave integrator, used by the color-singlet channel)
@@ -36,6 +36,8 @@ add_executable(jpsi_singlet
 )
 target_include_directories(jpsi_singlet PRIVATE color_singlet)
 target_link_libraries(jpsi_singlet PRIVATE amplitude cuba m)
+# libcuba.a is prebuilt without -fPIE, so link a non-PIE executable
+set_target_properties(jpsi_singlet PROPERTIES LINK_FLAGS "-no-pie")
 
 # Color-octet channel (dipoles in momentum space, GSL VEGAS)
 add_executable(jpsi_octet
