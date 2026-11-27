@@ -26,7 +26,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    string datafile="./data/proton/mve.dat";
+    string datafile="./BK_dipole/proton/mve.dat";
     double ss = 8160.0; // sqrt(s) energy in GeV
     double y = 3.25;     //rapidity
     int kappa = 1;       //meson in specific quantum state

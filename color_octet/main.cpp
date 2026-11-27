@@ -29,7 +29,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    string datafile="./data/proton/mve.dat";
+    string datafile="./BK_dipole/proton/mve.dat";
     double ss = 8160.0; //GeV
     double y = 2.25;
     int kappa = 6;
