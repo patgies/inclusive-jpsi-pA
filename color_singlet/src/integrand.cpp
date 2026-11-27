@@ -103,7 +103,6 @@ double integrand(double* vec, size_t dim, void* p)
     parameters *par = ((parameters*)p);   //typecast
 
     //Integration variables in coordinate space
-    */
     double rx = vec[0]*std::cos(vec[1]);
     double rpx = vec[2]*std::cos(vec[3]);
     double Deltax = vec[4]*std::cos(vec[5]);
