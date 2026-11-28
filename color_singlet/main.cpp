@@ -15,8 +15,12 @@ using namespace std;
 
 
 // Usage: ./jpsi_singlet pt calls [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV]
-//                       [-quadrupole full|largeNc] [-integrator vegas|suave]
-// Defaults: proton mve, 8160 GeV, y=3.25, kappa=1 (3S1), mc=1.5, finite-Nc quadrupole, Vegas.
+//                       [-quadrupole full|largeNc] [-integrator vegas|suave] [-nshift n] [-maxshift GeV^-1]
+//                       [-sext 0|1] [-maxdelta GeV^-1]
+// Defaults: proton mve, 8160 GeV, y=3.25, kappa=1 (3S1), mc=1.5, finite-Nc quadrupole, Vegas, nshift=6, maxshift=5, sext=1, maxdelta=30.
+// nshift: shifted copies cancelling the cos(pT Delta_x) oscillation (see integrand.cpp); 0 = plain integrand.
+// maxshift: largest Delta shift allowed; nshift is lowered at small pT to respect it.
+// sext: continue S(r) smoothly beyond S = 1e-4 (see Sdip in integrand.cpp). maxdelta: upper limit of |Delta|.
 // calls = number of integrand evaluations. Vegas memory use is independent of calls;
 // Suave stores every sample (~370 MB per 1e6 calls, maxeval = 5*calls).
 // kappa: 1=3S1, 2=3P0, 3=3P1, 4=3P2, 5=1S0. Run from the repository root (default data path).
@@ -25,7 +29,7 @@ int main(int argc, char* argv[])
 {
     if (argc < 3)
     {
-        cerr << "Usage: " << argv[0] << " pt calls [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV] [-quadrupole full|largeNc] [-integrator vegas|suave]" << endl;
+        cerr << "Usage: " << argv[0] << " pt calls [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV] [-quadrupole full|largeNc] [-integrator vegas|suave] [-nshift n] [-maxshift GeV^-1] [-sext 0|1] [-maxdelta GeV^-1]" << endl;
         return 1;
     }
 
@@ -36,6 +40,10 @@ int main(int argc, char* argv[])
     double mc = 1.5;     //mass c quark in GeV
     bool largeNc = false; //quadrupole: finite Nc (default) or large-Nc approximation
     bool useSuave = false; //integrator: Vegas (default) or Suave
+    int nshift = 6;        //oscillation cancellation order
+    double maxshift = 5.0; //largest allowed Delta shift [GeV^-1]
+    bool sext = true;      //large-r continuation of S(r)
+    double maxdelta = 30;  //upper limit of |Delta| [GeV^-1]
 
     for (int i = 3; i < argc; i++)
     {
@@ -53,6 +61,10 @@ int main(int argc, char* argv[])
             else if (val == "largeNc") largeNc = true;
             else { cerr << "Unknown quadrupole " << val << " (use full or largeNc)" << endl; return 1; }
         }
+        else if (opt == "-nshift") nshift = StrToInt(val);
+        else if (opt == "-maxshift") maxshift = StrToReal(val);
+        else if (opt == "-sext") sext = (StrToInt(val) != 0);
+        else if (opt == "-maxdelta") maxdelta = StrToReal(val);
         else if (opt == "-integrator")
         {
             if (val == "vegas") useSuave = false;
@@ -83,8 +95,27 @@ int main(int argc, char* argv[])
     param.kappa = kappa;
     param.pt = pt;
     param.largeNc = largeNc;
+    // Largest shift is ceil(n/2)*pi/pt: lower n until it fits within maxshift
+    while (nshift > 0 && (pt <= 0 || ((nshift+1)/2) * M_PI / pt > maxshift)) nshift--;
+    param.nshift = nshift;
 
     inst.InitializeInterpolation(param.xbj);
+
+    // Large-r continuation of S(r): match exp(-L0 (r/r_match)^alpha) to the data at S = 1e-4 (value and slope)
+    param.sext = sext;
+    param.maxdelta = maxdelta;
+    if (sext)
+    {
+        const double SMATCH = 1e-4;
+        double r = 0.5;
+        while (r < 100 && inst.S(r, param.xbj) > SMATCH) r *= 1.001;
+        double r0 = r / 1.1;
+        param.r_match = r;
+        param.L0 = -std::log(inst.S(r, param.xbj));
+        param.alpha = std::log(param.L0 / -std::log(inst.S(r0, param.xbj))) / std::log(r / r0);
+        cerr << "# S(r) continued beyond r_match=" << param.r_match << " GeV^-1 with exp(-" << param.L0
+             << " (r/r_match)^" << param.alpha << ")" << endl;
+    }
 
     long long int calls = StrToReal(argv[2]);
 

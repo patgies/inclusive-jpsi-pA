@@ -74,6 +74,18 @@ double W(int kappa, double m, double p,  double lr, double lrp, double rx, doubl
 }
 
 
+// Dipole S(r). The BK data store N = 1 - S, so S loses precision at large r (proton: S plateaus near 1e-6
+// for r > 20 GeV^-1 and is exactly 0 from r ~ 26; Pb: 0 from r ~ 14). Beyond r_match (S = 1e-4) S is continued
+// smoothly with exp(-L0 (r/r_match)^alpha), matching value and slope. This matters for the P-wave and 1S0 states:
+// Q - S(r)S(r') has a (r.r')/Delta^2 tail at large Delta that a hard cut in S would truncate.
+double Sdip(double r, const parameters* par)
+{
+    if (par->sext && r > par->r_match)
+        return std::exp(-par->L0 * std::pow(r / par->r_match, par->alpha));
+    return par->dipole->S(r, par->xbj);
+}
+
+
 // Gaussian quadrupole at finite Nc (CF=4/3)
 double QuadrupoleFull(double Dr, double Drp, double D1, double D2, double D3, double D4)
 {
@@ -101,16 +113,17 @@ int integrand_cuba(const int *ndim, const double x[],
    // Polar coordinates
    // Params: r, theta_r, rp, theta_rp, delta, theta_delta
    const double MAXR=20;
+   const double MAXD=((parameters*)userdata)->maxdelta;
    double vec[6];
    vec[0] = MAXR*x[0];
    vec[2] = MAXR*x[2];
-    vec[4] = MAXR*x[4];
+    vec[4] = MAXD*x[4];
 
     vec[1]=2.*M_PI*x[1];
     vec[3]=2.*M_PI*x[3];
     vec[5]=2.*M_PI*x[5];
 
-    double jacobian = vec[0]*vec[2]*vec[4]*std::pow(MAXR,3)*std::pow(2.*M_PI,3);
+    double jacobian = vec[0]*vec[2]*vec[4]*MAXR*MAXR*MAXD*std::pow(2.*M_PI,3);
 
     f[0]=integrand(vec, 6, userdata)* jacobian;
     //delete[] vec;
@@ -129,49 +142,41 @@ double integrand(double* vec, size_t dim, void* p)
     double rpy = vec[2]*std::sin(vec[3]);
     double Deltay = vec[4]*std::sin(vec[5]);
 
-    //Dipole lengths
-    
-    double pr =  std::sqrt ( SQR(par ->pt)+ SQR(rx));
-    double prp = std::sqrt ( SQR(par ->pt) + SQR(rpx));
-    double lr =   std::sqrt ( SQR(rx) + SQR(ry));   
+    double lr =   std::sqrt ( SQR(rx) + SQR(ry));
     double lrp =  std::sqrt ( SQR(rpx) + SQR(rpy));
-    double l1 = (0.5) * std::sqrt ( SQR(rx + rpx - 2.0*Deltax) + SQR(ry + rpy - 2.0*Deltay));   
-    double l2 = (0.5) * std::sqrt ( SQR(rx + rpx + 2.0*Deltax) + SQR(ry + rpy + 2.0*Deltay));
-    double l3 = (0.5) * std::sqrt ( SQR(rx - rpx - 2.0*Deltax) + SQR(ry - rpy - 2.0*Deltay));   
-    double l4 = (0.5) * std::sqrt ( SQR(rx - rpx + 2.0*Deltax) + SQR(ry - rpy + 2.0*Deltay));
-
-    
-    //Dipoles
-    
-    double Dr = par->dipole->S(lr, par->xbj);          
-    double Drp = par->dipole->S(lrp, par->xbj);
-    double D1 = par->dipole->S(l1, par->xbj);
-    double D2 = par->dipole->S(l2, par->xbj);
-    double D3 = par->dipole->S(l3, par->xbj);
-    double D4 = par->dipole->S(l4, par->xbj);
-
-
-    //Function specific quantum state
-    
+    double Dr = Sdip(lr, par);
+    double Drp = Sdip(lrp, par);
     double state = W(par->kappa, par -> mc , par -> pt, lr , lrp, rx,rpx, ry,rpy);
 
-    //std::ofstream outputFile("Nan.txt", std::ios::app);
- 
- 
-    //Quadrupole
-
-    double Q = par->largeNc ? QuadrupoleLargeNc(Dr, Drp, D1, D2, D3, D4)
-                            : QuadrupoleFull(Dr, Drp, D1, D2, D3, D4);
-
-    if (std::isnan(Q) or isinf(Q)) {
-        //cerr << "NaN with D1=" << D1 << " D2=" << D2 <<" D3=" << D3 << " D4="<< D4  << endl;
-        //outputFile << "NaN detected in Q calculation." << D3<<""<< D4<< std::endl;
-        return 0;
+    // Oscillation cancellation: cos(p Dx) flips sign under Dx -> Dx + pi/p, so over the whole Delta plane
+    //   int d^2Delta cos(p Dx) F(Delta) = int d^2Delta cos(p Dx) 2^-n sum_j (-1)^k C(n,j) F(Delta + k*pi/p x^),
+    // with shifts k = j - n/2 centred on Delta. The bracket is an n-th finite difference of F = Q - S(r)S(r'),
+    // much smaller than F at large p, so the cancellation happens inside each sample instead of across samples.
+    // Exact only if F ~ 0 beyond (MAXR - largest shift): main.cpp lowers n so that the shift stays <= maxshift.
+    int n = par->nshift;
+    double h = (n > 0) ? M_PI / par->pt : 0;
+    double sum = 0, binom = 1;
+    for (int j = 0; j <= n; j++)
+    {
+        int k = j - n/2;
+        double Dx = Deltax + k*h;
+        double l1 = (0.5) * std::sqrt ( SQR(rx + rpx - 2.0*Dx) + SQR(ry + rpy - 2.0*Deltay));
+        double l2 = (0.5) * std::sqrt ( SQR(rx + rpx + 2.0*Dx) + SQR(ry + rpy + 2.0*Deltay));
+        double l3 = (0.5) * std::sqrt ( SQR(rx - rpx - 2.0*Dx) + SQR(ry - rpy - 2.0*Deltay));
+        double l4 = (0.5) * std::sqrt ( SQR(rx - rpx + 2.0*Dx) + SQR(ry - rpy + 2.0*Deltay));
+        double D1 = Sdip(l1, par);
+        double D2 = Sdip(l2, par);
+        double D3 = Sdip(l3, par);
+        double D4 = Sdip(l4, par);
+        double Q = par->largeNc ? QuadrupoleLargeNc(Dr, Drp, D1, D2, D3, D4)
+                                : QuadrupoleFull(Dr, Drp, D1, D2, D3, D4);
+        if (!(std::isnan(Q) or std::isinf(Q)))
+            sum += ((k % 2) ? -binom : binom) * (Q - Dr*Drp);
+        binom = binom * (n - j) / (j + 1);
     }
-    //outputFile.close();
-    
-    
-    return std::cos(par->pt * Deltax)* (Q - Dr*Drp) * state;
+    sum /= std::pow(2., n);
+
+    return std::cos(par->pt * Deltax) * sum * state;
 
     
 }
