@@ -13,8 +13,10 @@ Based on P. Gimeno-Estivill, T. Lappi, H. Mäntysaari, [Phys. Rev. D 110 (2024) 
 | `lib/` | Dipole amplitude code shared by both channels |
 | `BK_dipole/` | Dipole amplitudes for the proton and for Pb, Au (one file per impact parameter) |
 | `cuba/` | Cuba integration library |
-| `scripts/` | R_pA script |
+| `scripts/` | R_pA and plot scripts |
 | `results/` | Output |
+| `figures/` | Plots (Figs. 5–7 of the paper) |
+| `data/` | LHCb and ALICE data for the plots |
 
 ## Build
 
@@ -35,7 +37,9 @@ Edit the parameters at the top of the script, then run it:
 The results are written to `results/`. To compute R_pA:
 
 ```bash
-python3 scripts/RpA.py results/<folder>
+python3 scripts/RpA.py results/<folder>      # one channel
+python3 scripts/RpA_total.py 3.25             # all channels at y = 3.25, weighted with the LDMEs
+python3 scripts/plot_RpA.py                   # Figs. 5-7 of the paper, in figures/
 ```
 
 ## Notes

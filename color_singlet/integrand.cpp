@@ -74,9 +74,12 @@ double W(int kappa, double m, double p,  double lr, double lrp, double rx, doubl
 }
 
 
-// Dipole S(r). The BK data store N = 1 - S, so S loses precision at large r (proton: S plateaus near 1e-6
-// for r > 20 GeV^-1 and is exactly 0 from r ~ 26; Pb: 0 from r ~ 14). Beyond r_match (S = 1e-4) S is continued
-// smoothly with exp(-L0 (r/r_match)^alpha), matching value and slope. This matters for the P-wave and 1S0 states:
+// Dipole S(r). The BK data store N = 1 - S, and S is unreliable below ~1e-5 at large r, for two reasons:
+//  - the solver's accuracy on N is ~1e-6, so S stops falling: plateau at ~3e-6 (proton, evolution rapidity >~ 6),
+//    or small negative values ~ -4e-7 (Pb);
+//  - where the initial condition is below the precision of N (proton ~1e-16, Pb ~1e-12), N is stored as exactly 1
+//    and stays 1 during the evolution: S = 0 exactly from r ~ 26 GeV^-1 (proton) and r ~ 14 (Pb, b = 0).
+// Beyond r_match (S = 1e-4) S is continued smoothly with exp(-L0 (r/r_match)^alpha), matching value and slope. This matters for the P-wave and 1S0 states:
 // Q - S(r)S(r') has a (r.r')/Delta^2 tail at large Delta that a hard cut in S would truncate.
 double Sdip(double r, const parameters* par)
 {

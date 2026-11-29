@@ -1,3 +1,4 @@
 build/
 notes/
 oberon/
+__pycache__/
