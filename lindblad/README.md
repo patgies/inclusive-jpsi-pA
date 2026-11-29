@@ -46,6 +46,8 @@ writes, for each rapidity and for the y-integrated range:
 - `R_PbPb_<sqrts>_y<y>_local.dat`: $S$ vs $b_B = |\mathbf b-\mathbf s|$ and $A\,T_B$. The pT-integrated value comes with the variations (EPPS21 central, its 90% CL error, $\mu = m/2$ and $2m$, EPS09 LO), and the central value at each pT. At the edge of the dense Pb ($A\,T_B < 0.61$ fm⁻²), $S = R_g$, which is given in the header.
 - `R_PbPb_<sqrts>_y<y>_B.dat`: $R^{\rm CNM}_{AA}(B) = \int d^2s\,T_A T_B\,S / \int d^2s\,T_A T_B$ vs the Pb+Pb impact parameter $B$, with $T_{AB}$ normalized to $A^2$ ($N_{\rm coll} = \sigma_{NN} T_{AB}$). Also given at pT = 2 GeV.
 
+**Mid-rapidity** (`python3 lindblad/R_PbPb.py 5020 0 0`, needs a y = 0 run and `Rg.py 5020 0`): neither Pb is dilute, so the two assignments (A dilute, B dense) and (B dilute, A dense) are averaged, $S(\mathbf s) = \tfrac12[S(A\,T_A(\mathbf s)) + S(A\,T_B(\mathbf b-\mathbf s))]$. Because $T_A T_B$ is symmetric under $A \leftrightarrow B$, $R^{\rm CNM}_{AA}(B)$ is the same as for one assignment. This is an ansatz: at $x \approx 6\cdot10^{-4}$ shadowing ($R_g$) and saturation describe the same physics (double counting; $R_g = 1$ as a variation), and saturation of both nuclei together (dense–dense) is not included.
+
 The dilute Pb enters only through $R_g$, which is averaged over the nucleus. In peripheral collisions $R^{\rm CNM}_{AA} \to R_g$, not 1.
 
 ## Status
@@ -55,5 +57,5 @@ The dilute Pb enters only through $R_g$, which is averaged over the nucleus. In 
 | p+Pb | 8.16 TeV | 1.15–4, and 1.5 < y < 4 | done |
 | p+Pb | 5.02 TeV | 1.5 < y < 4 | to run on Oberon |
 | Pb+Pb | 5.02 TeV | 2 < y < 4.5 | $R_g$ and `R_PbPb.py` done (tested on 8.16 TeV); needs $R(A T)$ at 5.02 TeV, incl. y = 4.5 (running) |
-| Pb+Pb | 5.02 TeV | \|y\| < 0.5 | to discuss: neither Pb is dilute (average of the two assignments?) |
+| Pb+Pb | 5.02 TeV | y = 0 | average of the two dilute–dense assignments in `R_PbPb.py`; needs a y = 0 run; to discuss with Lappi/Mäntysaari |
 | c c̄ pairs | | | to discuss: needs open-charm production (e.g. CEM) |
