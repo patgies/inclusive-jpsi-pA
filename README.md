@@ -38,7 +38,7 @@ The results are written to `results/`. To compute R_pA:
 
 ```bash
 python3 scripts/RpA.py results/<folder>      # one channel
-python3 scripts/RpA_total.py 3.25             # all channels at y = 3.25, weighted with the LDMEs
+python3 scripts/RpA_total.py 3.25             # all channels at y = 3.25 (LDME-weighted), min. bias and centrality classes
 python3 scripts/plot_RpA.py                   # Figs. 5-7 of the paper, in figures/
 python3 scripts/cross_section.py              # cross sections, Figs. 2-3 (p+p 13 TeV) and 4 (p+Pb 8.16 TeV)
 ```

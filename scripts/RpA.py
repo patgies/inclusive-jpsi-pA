@@ -52,6 +52,11 @@ def pA(Hp, b, HA, b1, b2):
     return result
 
 
+# Centrality classes: b ranges in fm (fractions of the p+Pb inelastic cross section)
+CLASSES = {"minbias": (0, BMAX), "0-20%": (0, 3.26), "20-40%": (3.26, 4.62),
+           "40-60%": (4.62, 5.66), "60-80%": (5.66, 6.61)}
+
+
 def pp(Hp, b1, b2):
     """A x proton cross section, with the same b weight as pA."""
     return A * SIGMA0_HALF * Hp * TA_int(b1, b2)
@@ -61,15 +66,12 @@ if __name__ == "__main__":
     folder = sys.argv[1]
     pt, Hp, err, b, HA = read(folder)
 
-    # centrality classes: b ranges in fm
-    classes = {"minbias": (0, BMAX), "0-20%": (0, 3.26), "20-40%": (3.26, 4.62),
-               "40-60%": (4.62, 5.66), "60-80%": (5.66, 6.61)}
-    R = {name: pA(Hp, b, HA, b1, b2) / pp(Hp, b1, b2) for name, (b1, b2) in classes.items()}
+    R = {name: pA(Hp, b, HA, b1, b2) / pp(Hp, b1, b2) for name, (b1, b2) in CLASSES.items()}
     dR = R["minbias"] * err   # MC error, dominated by the proton
 
     out = f"{folder}/RpA.dat"
     with open(out, "w") as f:
-        f.write("# pt  " + "  ".join(classes) + "  dR_minbias\n")
+        f.write("# pt  " + "  ".join(CLASSES) + "  dR_minbias\n")
         for j in range(len(pt)):
-            f.write(f"{pt[j]:g} " + " ".join(f"{R[c][j]:.5f}" for c in classes) + f" {dR[j]:.5f}\n")
+            f.write(f"{pt[j]:g} " + " ".join(f"{R[c][j]:.5f}" for c in CLASSES) + f" {dR[j]:.5f}\n")
     print(open(out).read())
