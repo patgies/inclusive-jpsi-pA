@@ -50,6 +50,20 @@ writes, for each rapidity and for the y-integrated range:
 
 The dilute Pb enters only through $R_g$, which is averaged over the nucleus. In peripheral collisions $R^{\rm CNM}_{AA} \to R_g$, not 1.
 
+## Open c c̄ pairs (regeneration)
+
+The recombination term of the transport needs the number of c c̄ pairs, $N_{c\bar c} = N_{\rm coll}\,\sigma_{c\bar c}/\sigma_{pp}$, with $\sigma_{c\bar c}$ from data. What the CGC gives is its cold-nuclear-matter modification, $R_{c\bar c}(A\,T_A)$, defined as for J/ψ.
+
+`open_charm/` (`build/bin/ccbar_open`) computes $d\sigma_{c\bar c}/d^2b\,dY\,d^2P$ for a pair of rapidity $Y$ and transverse momentum $P$. It uses Fujii & Watanabe (arXiv:1304.2221 Eq. (14), arXiv:1308.1258 Eq. (3)) at large $N_c$ (dipoles only; summing over all colours, the quadrupole is a $1/N_c^2$ correction), with the proton as $x_1 g(x_1, M_\perp^2)$ (MSHT20 LO, `data/xg_MSHT20lo_grid.dat` from `open_charm/xg_grid.py`). It integrates over the relative momentum and the longitudinal fraction (all invariant masses; 98% of the pairs have $M < 20$ GeV). No LDMEs.
+
+- Check: p+p at 5.02 TeV, $Y = 0$: $d\sigma_{c\bar c}/dY = 0.54$ mb (LO; data 1.17 mb), cancels in $R$.
+- 8.16 TeV, $Y = 3.25$, centre of Pb: $R_{c\bar c} = 0.34, 0.52, 0.73$ at $P = 1, 2, 4$ GeV (J/ψ: 0.27, 0.43, 0.71).
+
+```bash
+sbatch --exclude=compute-1-14 oberon/run_ccbar_oberon.sh     # results/ccbar_<sqrts>_y<y>/, about 15 s per point
+python3 lindblad/R_TA.py 5020 ccbar                          # lindblad/results/R_TA_ccbar_<sqrts>_y<y>.dat
+```
+
 ## Status
 
 | system | energy | rapidity | status |
@@ -58,4 +72,4 @@ The dilute Pb enters only through $R_g$, which is averaged over the nucleus. In 
 | p+Pb | 5.02 TeV | 1.5 < y < 4 | to run on Oberon |
 | Pb+Pb | 5.02 TeV | 2 < y < 4.5 | $R_g$ and `R_PbPb.py` done (tested on 8.16 TeV); needs $R(A T)$ at 5.02 TeV, incl. y = 4.5 (running) |
 | Pb+Pb | 5.02 TeV | y = 0 | average of the two dilute–dense assignments in `R_PbPb.py`; needs a y = 0 run; to discuss with Lappi/Mäntysaari |
-| c c̄ pairs | | | to discuss: needs open-charm production (e.g. CEM) |
+| c c̄ pairs | 5.02 TeV | 0–4.5 | `ccbar_open` (large $N_c$) ready, to run on Oberon; finite-$N_c$ quadrupole correction to do |

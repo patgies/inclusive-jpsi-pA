@@ -45,3 +45,11 @@ add_executable(jpsi_octet
 )
 target_include_directories(jpsi_octet PRIVATE color_octet)
 target_link_libraries(jpsi_octet PRIVATE amplitude)
+
+# Open c cbar pairs, large Nc (Fujii-Watanabe), for the Lindblad regeneration input
+add_executable(ccbar_open
+    open_charm/main.cpp
+    open_charm/integrand.cpp
+)
+target_include_directories(ccbar_open PRIVATE open_charm)
+target_link_libraries(ccbar_open PRIVATE amplitude)
