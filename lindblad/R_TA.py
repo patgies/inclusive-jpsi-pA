@@ -14,12 +14,13 @@ sys.path.insert(0, "scripts")
 from RpA import read, TA, A, SIGMA0_HALF
 from RpA_total import channels
 
-sqrts = int(sys.argv[1])
-ys = sorted({f.split("_y")[1].split("_")[0] for f in glob.glob(f"results/singlet_{sqrts}_y*_kappa1_largeNc")}, key=float)
-os.makedirs("lindblad/results", exist_ok=True)
+def rapidities(sqrts):
+    """Rapidities with singlet results at this energy, as strings, sorted."""
+    return sorted({f.split("_y")[1].split("_")[0] for f in glob.glob(f"results/singlet_{sqrts}_y*_kappa1_largeNc")},
+                  key=float)
 
 
-def sums(y):
+def sums(y, sqrts):
     """pT, b [fm], A T_A [fm^-2], and the LDME-weighted p+Pb and binary-scaled p+p cross sections [b, pT]."""
     num = den = 0
     for folder, ldme in channels(y, sqrts).values():
@@ -45,17 +46,21 @@ def write(name, pt, b, ATA, num, den, title):
     print("Wrote", f"lindblad/results/{name}.dat")
 
 
-all_sums = {}
-for y in ys:
-    all_sums[y] = sums(y)
-    write(f"R_TA_{sqrts}_y{y}", *all_sums[y], f"p+Pb, sqrt(s) = {sqrts} GeV, y = {y}")
+if __name__ == "__main__":
+    sqrts = int(sys.argv[1])
+    ys = rapidities(sqrts)
+    os.makedirs("lindblad/results", exist_ok=True)
+    all_sums = {}
+    for y in ys:
+        all_sums[y] = sums(y, sqrts)
+        write(f"R_TA_{sqrts}_y{y}", *all_sums[y], f"p+Pb, sqrt(s) = {sqrts} GeV, y = {y}")
 
-# LHCb range 1.5 < y < 4: integrate the cross sections over y (trapezoid over the available rapidities)
-yl = [y for y in ys if 1.5 <= float(y) <= 4]
-if len(yl) > 1:
-    yv = [float(y) for y in yl]
-    pt, b, ATA = all_sums[yl[0]][:3]
-    num = np.trapezoid([all_sums[y][3] for y in yl], yv, axis=0)
-    den = np.trapezoid([all_sums[y][4] for y in yl], yv, axis=0)
-    write(f"R_TA_{sqrts}_y1.5-4", pt, b, ATA, num, den,
-          f"p+Pb, sqrt(s) = {sqrts} GeV, 1.5 < y < 4 (rapidities {' '.join(yl)})")
+    # LHCb range 1.5 < y < 4: integrate the cross sections over y (trapezoid over the available rapidities)
+    yl = [y for y in ys if 1.5 <= float(y) <= 4]
+    if len(yl) > 1:
+        yv = [float(y) for y in yl]
+        pt, b, ATA = all_sums[yl[0]][:3]
+        num = np.trapezoid([all_sums[y][3] for y in yl], yv, axis=0)
+        den = np.trapezoid([all_sums[y][4] for y in yl], yv, axis=0)
+        write(f"R_TA_{sqrts}_y1.5-4", pt, b, ATA, num, den,
+              f"p+Pb, sqrt(s) = {sqrts} GeV, 1.5 < y < 4 (rapidities {' '.join(yl)})")
