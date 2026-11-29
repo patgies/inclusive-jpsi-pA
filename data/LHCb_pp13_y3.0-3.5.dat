@@ -1,0 +1,17 @@
+# LHCb prompt J/psi d2sigma/dpT dy [nb/GeV], p+p 13 TeV, 3.0 < y < 3.5
+# arXiv:1509.00771, HEPData ins1391511 Table 1 (uncertainty: stat and syst in quadrature)
+# pt_min pt_max dsigma dsigma_err
+0 1 892 42.95
+1 2 1764 82.93
+2 3 1470 67.68
+3 4 930 40.47
+4 5 531 23.15
+5 6 293 13
+6 7 156.1 7.004
+7 8 85.8 4.135
+8 9 48.8 2.587
+9 10 26.6 1.53
+10 11 17 1.158
+11 12 11 0.8124
+12 13 6.8 0.6403
+13 14 3.9 0.469

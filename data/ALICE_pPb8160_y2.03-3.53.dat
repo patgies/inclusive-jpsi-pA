@@ -1,0 +1,16 @@
+# ALICE inclusive J/psi d2sigma/dpT dy [nb/GeV], p+Pb 8.16 TeV, 2.03 < y < 3.53
+# arXiv:1805.04381, HEPData ins1672807 Table 3, converted from mub to nb (labelled BR*dsigma, but the values are dsigma)
+# uncertainty: stat, uncorrelated syst and global syst in quadrature
+# pt_min pt_max dsigma dsigma_err
+0 1 101200 7095
+1 2 210400 1.433e+04
+2 3 201500 1.254e+04
+3 4 138800 8081
+4 5 84900 4911
+5 6 47400 2600
+6 8 20700 1208
+8 10 7000 424.3
+10 12 2700 173.2
+12 14 1180 87.18
+14 16 430 50.99
+16 20 190 21.84

@@ -11,13 +11,13 @@ from RpA import read, pA, pp, BMAX
 SQRTS = 8160
 MC = 1.5
 
-def channels(y):
+def channels(y, sqrts=SQRTS):
     """channel: (results folder, LDME in GeV^3)"""
     return {
-        "3S1[1]": (f"results/singlet_{SQRTS}_y{y}_kappa1_largeNc", 1.16 / 6),
-        "1S0[8]": (f"results/octet_{SQRTS}_y{y}_kappa6", 0.089),
-        "3PJ[8]": (f"results/octet_{SQRTS}_y{y}_kappa5", 9 * 0.0056 * MC**2),   # Eq. (13): 9 <O(3P0)>
-        "3S1[8]": (f"results/octet_{SQRTS}_y{y}_kappa1", 0.0030),
+        "3S1[1]": (f"results/singlet_{sqrts}_y{y}_kappa1_largeNc", 1.16 / 6),
+        "1S0[8]": (f"results/octet_{sqrts}_y{y}_kappa6", 0.089),
+        "3PJ[8]": (f"results/octet_{sqrts}_y{y}_kappa5", 9 * 0.0056 * MC**2),   # Eq. (13): 9 <O(3P0)>
+        "3S1[8]": (f"results/octet_{sqrts}_y{y}_kappa1", 0.0030),
     }
 
 
