@@ -21,18 +21,17 @@ add_library(amplitude STATIC
 target_include_directories(amplitude PUBLIC lib)
 target_link_libraries(amplitude PUBLIC GSL::gsl GSL::gslcblas)
 
-# Prebuilt Cuba library (Suave integrator, used by the color-singlet channel)
+# Prebuilt Cuba library (used by the color-singlet channel)
 add_library(cuba STATIC IMPORTED)
 set_target_properties(cuba PROPERTIES
     IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/cuba/lib/libcuba.a
     INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/cuba/include
 )
 
-# Color-singlet channel (finite-Nc or large-Nc quadrupole, Cuba Suave)
+# Color-singlet channel (Cuba Vegas or Suave)
 add_executable(jpsi_singlet
     color_singlet/main.cpp
     color_singlet/integrand.cpp
-    color_singlet/largeNc.cpp
 )
 target_include_directories(jpsi_singlet PRIVATE color_singlet)
 target_link_libraries(jpsi_singlet PRIVATE amplitude cuba m)

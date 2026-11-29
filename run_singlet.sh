@@ -7,7 +7,7 @@ SQRTS=8160                      # sqrt(s) [GeV]
 Y=3.25                          # rapidity
 KAPPA=1                         # state: 1=3S1, 2=3P0, 3=3P1, 4=3P2, 5=1S0
 MC=1.5                          # charm mass [GeV]
-QUADRUPOLE=largeNc              # largeNc (paper) | full
+QUADRUPOLE=largeNc              # largeNc (paper) | full | approx
 INTEGRATOR=vegas                # vegas | suave (suave uses ~370 MB per 1e6 calls)
 CALLS=1e7                       # integrand evaluations for pT < PT_MID
 CALLS_MID=1e8                   # for PT_MID <= pT < PT_HIGH

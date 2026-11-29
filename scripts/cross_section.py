@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-# Cross sections dsigma/dpT dy at y = 3.25: p+p at 13 TeV (Fig. 3) and minimum-bias p+Pb at 8.16 TeV (Fig. 4)
-# of arXiv:2409.01791, Eqs. (3)-(4):
-#   dsigma/dpT dy = 2 pi pT * alpha_s / (4 (2pi)^3 (Nc^2-1)) * x g(x, mu^2) * sum_kappa LDME_kappa * int d^2b H_kappa(pT, b)
-# with int d^2b H = pi R_p^2 H for p+p, and the Glauber b integral of RpA.py for p+Pb.
-# x g from data/xg_MSHT20lo_<sqrts>_y3.25.dat (scripts/xg_table.py): central mu^2 = m^2, band mu = mc/2 (frozen at 1 GeV) ... 2 mc,
-# grey line mu^2 = m^4 as used for the published Figs. 3-4.
-# Usage: python3 scripts/cross_section.py      Writes results/{pp_13000,pPb_8160}_y3.25.dat and figures/fig{3,4}_*.pdf
+# Cross sections dsigma/dpT dy at y = 3.25, Figs. 2-4 of arXiv:2409.01791: p+p 13 TeV and minimum-bias p+Pb 8.16 TeV.
+#   dsigma/dpT dy = 2 pi pT alpha_s / (4 (2pi)^3 (Nc^2-1)) x g(x, mu^2) sum_kappa LDME int d^2b H_kappa(pT, b)
+# x g from data/xg_MSHT20lo_*.dat: mu = m_Jpsi (central), band mu = mc/2 ... 2 mc, grey mu^2 = m^4 (as published).
+# Usage: python3 scripts/cross_section.py
 
 import os
 import numpy as np
@@ -76,6 +73,41 @@ def figure(sqrts, target, data, title, out):
     print("Wrote", name, "and", f"results/{out}.dat")
 
 
+def figure2():
+    """Fig. 2: singlet 3S1[1] in p+p at 13 TeV with the three quadrupoles (mu^2 = m^2)."""
+    QUADS = [("full", r"Finite $N_c$", "k", "--"), ("largeNc", r"Large $N_c$", "#2a78d6", "-"),
+             ("approx", "Approximation", "k", ":")]
+    folders = [f"results/singlet_13000_y{Y}_kappa1_{q}" for q, *_ in QUADS]
+    missing = [f for f in folders if not os.path.isdir(f)]
+    if missing:
+        print("Skipping fig2 - missing", " ".join(missing))
+        return
+    ptg, *XG = np.loadtxt(f"data/xg_MSHT20lo_13000_y{Y}.dat", unpack=True)
+    ldme = channels(Y, 13000)["3S1[1]"][1]
+    fig, ax = plt.subplots(figsize=(5, 4))
+    with open(f"results/singlet_pp_13000_y{Y}_quadrupoles.dat", "w") as f:
+        f.write("# pt  " + "  ".join(q for q, *_ in QUADS) + "   dsigma/dpT dy [nb/GeV], 3S1[1], mu^2 = m^2\n")
+        cols = []
+        for folder, (q, label, color, ls) in zip(folders, QUADS):
+            pt, H = np.loadtxt(f"{folder}/proton.dat", usecols=(0, 1), unpack=True)
+            sig = 2 * np.pi * pt * PREF * np.interp(pt, ptg, XG[1]) * ldme * SIGMA0_HALF * H
+            ax.plot(pt, sig, color=color, ls=ls, lw=1.5, label=label)
+            cols.append(sig)
+        for j in range(len(pt)):
+            f.write(f"{pt[j]:g} " + " ".join(f"{c[j]:.4g}" for c in cols) + "\n")
+    ax.set_yscale("log")
+    ax.set_xlim(0, 10)
+    ax.set_xlabel(r"$p_\perp$ [GeV]")
+    ax.set_ylabel(r"$d\sigma/dp_T dy$ [nb/GeV]")
+    ax.set_title(r"p+p $\to J/\psi(^3S_1^{[1]}) + X$  ($\sqrt{s} = 13$ TeV, $y = 3.25$)", fontsize=10)
+    ax.text(0.03, 0.03, r"$\mu = m_{J/\psi} = 3.097$ GeV", transform=ax.transAxes, fontsize=7)
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(f"figures/fig2_singlet_quadrupoles_13000_y{Y}.pdf")
+    print(f"Wrote figures/fig2_singlet_quadrupoles_13000_y{Y}.pdf")
+
+
+figure2()
 figure(13000, "p", [("data/LHCb_pp13_y3.0-3.5.dat", r"LHCb  $3 < y < 3.5$", "o")],
        r"p+p $\to J/\psi + X$  ($\sqrt{s} = 13$ TeV, $y = 3.25$)", "pp_13000_y3.25")
 figure(8160, "Pb", [("data/ALICE_pPb8160_y2.03-3.53.dat", r"ALICE  $2.03 < y < 3.53$", "^"),

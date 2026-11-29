@@ -1,37 +1,22 @@
-#ifndef def_hpp 
+#ifndef def_hpp
 #define def_hpp
 #include "amplitudelib.hpp"
 
-//Parameters used in the quadrupole
-
-struct parameters          
+struct parameters
 {
-    AmplitudeLib *dipole;    
-    double xbj; 
-    double Nc; 
-    double mc;
-    int kappa;
-    double pt;
-    bool largeNc = false;   // true -> large-Nc approximation of the quadrupole
-    int nshift = 6;         // shifted copies for the cos(p Delta_x) cancellation (0 = plain integrand)
-    double maxdelta = 20;   // upper limit of |Delta| [GeV^-1]
-    // Large-r continuation of S(r): data used for r <= r_match, exp(-L0 (r/r_match)^alpha) beyond
-    bool sext = true;
+    AmplitudeLib *dipole;
+    double xbj;              // x of the target
+    double mc;               // charm mass [GeV]
+    int kappa;               // state: 1 = 3S1, 2 = 3P0, 3 = 3P1, 4 = 3P2, 5 = 1S0
+    double pt;               // J/psi transverse momentum [GeV]
+    int quadrupole;          // 0 = full (finite Nc), 1 = large Nc, 2 = approximation of arXiv:1408.4075
+    int nshift;              // order of the high-pT finite difference (0 = plain integrand)
+    double maxdelta;         // upper limit of |Delta| [GeV^-1]
+    bool sext;               // continue S(r) beyond r_match as exp(-L0 (r/r_match)^alpha)
     double r_match = 1e99, L0 = 0, alpha = 2;
 };
 
-// Dipole S(r) with the large-r continuation (see main.cpp)
 double Sdip(double r, const parameters* par);
-
-// Quadrupole in terms of the dipoles S(r), S(r'), S(l1..l4) (see integrand.cpp)
-double QuadrupoleFull(double Dr, double Drp, double D1, double D2, double D3, double D4);
-double QuadrupoleLargeNc(double Dr, double Drp, double D1, double D2, double D3, double D4);
-
-int integrand_cuba(const int *ndim, const double x[],
-  const int *ncomp, double f[], void *userdata);
-
-
-double integrand(double* vec, size_t dim, void* p);
-
+int integrand(const int *ndim, const double x[], const int *ncomp, double f[], void *userdata);
 
 #endif
