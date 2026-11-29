@@ -19,7 +19,7 @@ using namespace std;
 
 // Usage: ./jpsi_octet pt [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV] [-calls n]
 //                    [-skpoints n] [-skkmax GeV] [-skzerotail 0|1] [-checksk 0|1] [-ftprec eps]
-// Defaults reproduce the previous hardcoded setup (proton mve, 8160 GeV, y=2.25, kappa=6, mc=1.5, 1e4 calls).
+// Defaults (settings of arXiv:2409.01791): proton mve, 8160 GeV, y=3.25, kappa=1 (3S1), mc=1.5, 1e4 calls.
 
 int main(int argc, char* argv[])
 {
@@ -31,8 +31,8 @@ int main(int argc, char* argv[])
 
     string datafile="./BK_dipole/proton/mve.dat";
     double ss = 8160.0; //GeV
-    double y = 2.25;
-    int kappa = 6;
+    double y = 3.25;
+    int kappa = 1;
     double mc = 1.5;   //mass c quark in GeV
     size_t calls = 1e4; // Number of function calls per iteration
     int sk_points = 400; // Points in the S_k(k) table

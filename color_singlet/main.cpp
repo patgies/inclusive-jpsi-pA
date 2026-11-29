@@ -17,7 +17,8 @@ using namespace std;
 // Usage: ./jpsi_singlet pt calls [-data file] [-sqrts GeV] [-y rapidity] [-kappa k] [-mc GeV]
 //                       [-quadrupole full|largeNc] [-integrator vegas|suave] [-nshift n] [-maxshift GeV^-1]
 //                       [-sext 0|1] [-maxdelta GeV^-1]
-// Defaults: proton mve, 8160 GeV, y=3.25, kappa=1 (3S1), mc=1.5, finite-Nc quadrupole, Vegas, nshift=6, maxshift=5, sext=1, maxdelta=30.
+// Defaults (settings of arXiv:2409.01791): proton mve, 8160 GeV, y=3.25, kappa=1 (3S1), mc=1.5, large-Nc quadrupole, Vegas,
+// nshift=14, maxshift=5, sext=1, maxdelta=30.
 // nshift: shifted copies cancelling the cos(pT Delta_x) oscillation (see integrand.cpp); 0 = plain integrand.
 // maxshift: largest Delta shift allowed; nshift is lowered at small pT to respect it.
 // sext: continue S(r) smoothly beyond S = 1e-4 (see Sdip in integrand.cpp). maxdelta: upper limit of |Delta|.
@@ -38,9 +39,9 @@ int main(int argc, char* argv[])
     double y = 3.25;     //rapidity
     int kappa = 1;       //meson in specific quantum state
     double mc = 1.5;     //mass c quark in GeV
-    bool largeNc = false; //quadrupole: finite Nc (default) or large-Nc approximation
+    bool largeNc = true;  //quadrupole: large-Nc approximation (default) or finite Nc
     bool useSuave = false; //integrator: Vegas (default) or Suave
-    int nshift = 6;        //oscillation cancellation order
+    int nshift = 14;       //oscillation cancellation order
     double maxshift = 5.0; //largest allowed Delta shift [GeV^-1]
     bool sext = true;      //large-r continuation of S(r)
     double maxdelta = 30;  //upper limit of |Delta| [GeV^-1]
