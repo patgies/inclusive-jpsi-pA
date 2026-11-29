@@ -13,8 +13,9 @@
 # At y = 0 neither Pb is dilute: average of the two assignments, S(s) = [S(A T_A(s)) + S(A T_B(b - s))]/2, with
 # S(A T) from the _local table; R_AA^CNM(B) is unchanged, since T_A T_B is symmetric under A <-> B.
 # R_g variations: EPPS21 at mu = m (central), its 90% CL error, mu = m/2 and 2m, and EPS09 LO at mu = m.
-# Usage (from the repository root, after R_TA.py and Rg.py): python3 lindblad/R_PbPb.py 5020 [ymin ymax]  (default 2 4.5;
-#   0 0 for mid-rapidity)
+# Usage (from the repository root, after R_TA.py and Rg.py): python3 lindblad/R_PbPb.py 5020 [ymin ymax] [ccbar]
+#   (default 2 4.5; 0 0 for mid-rapidity). ccbar: open c cbar pairs (results/ccbar_*), files R_PbPb_ccbar_*; R_g is taken
+#   at the J/psi x1 (m_T with m = 3.097 GeV), an approximation since the pair mass varies (typically 3-4 GeV).
 
 import sys, os
 import numpy as np
@@ -22,9 +23,11 @@ sys.path.insert(0, "scripts"); sys.path.insert(0, "lindblad")
 from RpA import TA, A, BMAX
 from R_TA import rapidities, sums, pt_integral
 
-sqrts = int(sys.argv[1])
-ymin, ymax = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else (2.0, 4.5)
-ys = [y for y in rapidities(sqrts) if ymin <= float(y) <= ymax and os.path.exists(f"lindblad/results/Rg_{sqrts}_y{y}.dat")]
+species = "ccbar" if "ccbar" in sys.argv else "jpsi"
+args = [a for a in sys.argv[1:] if a != "ccbar"]
+sqrts = int(args[0])
+ymin, ymax = (float(args[1]), float(args[2])) if len(args) > 2 else (2.0, 4.5)
+ys = [y for y in rapidities(sqrts, species) if ymin <= float(y) <= ymax and os.path.exists(f"lindblad/results/Rg_{sqrts}_y{y}.dat")]
 assert ys, f"no rapidities in [{ymin}, {ymax}] with both results/singlet_{sqrts}_y* and lindblad/results/Rg_{sqrts}_y*.dat"
 
 VARIANTS = ["EPPS21", "nPDF_down", "nPDF_up", "mu=m/2", "mu=2m", "EPS09LO"]
@@ -40,7 +43,7 @@ def rg(y, pt):
 # Cross sections [b, pT] of the dense Pb (num) and of binary-scaled p+p (den), and R_g, for each rapidity
 data = {}
 for y in ys:
-    pt, b, ATB, num, den = sums(y, sqrts)
+    pt, b, ATB, num, den = sums(y, sqrts, species)
     data[y] = (num, den, rg(y, pt))
 
 # Rapidity average: integrate num R_g and den over y (trapezoid)
@@ -68,7 +71,7 @@ Bs = np.arange(0, 18.01, 0.5)                       # T_AB ~ 0 beyond 2 R_A + fe
 os.makedirs("lindblad/results", exist_ok=True)
 
 for name, (num, den, numv, denv) in ranges.items():
-    tag = f"R_PbPb_{sqrts}_y{name}"
+    tag = f"R_PbPb_{sqrts}_y{name}" if species == "jpsi" else f"R_PbPb_ccbar_{sqrts}_y{name}"
     title = f"Pb+Pb, sqrt(s_NN) = {sqrts} GeV, y = {name}" + (f" (rapidities {' '.join(ys)})" if "-" in name else "")
     if float(name.split("-")[0]) == 0 and "-" not in name:
         title += ("\n# y = 0: neither Pb is dilute; average of the two assignments (A dilute, B dense) and (B dilute,"
@@ -79,7 +82,8 @@ for name, (num, den, numv, denv) in ranges.items():
     edge = {v: (pt_integral(pt, denv[v]) / pt_integral(pt, den))[0] for v in VARIANTS}
     S = numv["EPPS21"] / den
     with open(f"lindblad/results/{tag}_local.dat", "w") as f:
-        f.write(f"# {title}\n# Local CNM factor S = R_g(x1) R(A T_B) of prompt J/psi (all channels), dilute Pb with nPDF, "
+        f.write(f"# {title}\n# Local CNM factor S = R_g(x1) R(A T_B) of "
+                + ("prompt J/psi (all channels)" if species == "jpsi" else "open c cbar pairs (pT = pair P)") + ", dilute Pb with nPDF, "
                 "dense Pb with CGC\n")
         f.write("# For A T_B < 0.61 fm^-2 (beyond the last row): S = R_g, pT-integrated: "
                 + "  ".join(f"{v} {edge[v]:.4f}" for v in VARIANTS) + "\n")

@@ -68,8 +68,11 @@ python3 lindblad/R_TA.py 5020 ccbar                          # lindblad/results/
 
 | system | energy | rapidity | status |
 |---|---|---|---|
-| p+Pb | 8.16 TeV | 1.15–4, and 1.5 < y < 4 | done |
-| p+Pb | 5.02 TeV | 1.5 < y < 4 | to run on Oberon |
-| Pb+Pb | 5.02 TeV | 2 < y < 4.5 | $R_g$ and `R_PbPb.py` done (tested on 8.16 TeV); needs $R(A T)$ at 5.02 TeV, incl. y = 4.5 (running) |
-| Pb+Pb | 5.02 TeV | y = 0 | average of the two dilute–dense assignments in `R_PbPb.py`; needs a y = 0 run; to discuss with Lappi/Mäntysaari |
-| c c̄ pairs | 5.02 TeV | 0–4.5 | `ccbar_open` (large $N_c$) ready, to run on Oberon; finite-$N_c$ quadrupole correction to do |
+| p+Pb J/ψ | 8.16 TeV | 1.15–4, 1.5 < y < 4 | done: `R_TA_8160_*` |
+| p+Pb J/ψ | 5.02 TeV | 0–4.5, 1.5 < y < 4 | done: `R_TA_5020_*` |
+| p+Pb c c̄ | 5.02 TeV | 0–4.5, 1.5 < y < 4 | done (large $N_c$): `R_TA_ccbar_5020_*` |
+| Pb+Pb J/ψ, c c̄ | 5.02 TeV | 2 < y < 4.5 (LHCb) | done: `R_PbPb_5020_y2-4.5_*`, `R_PbPb_ccbar_5020_y2-4.5_*` |
+| Pb+Pb J/ψ, c c̄ | 5.02 TeV | y = 0 | done (average of the two assignments, to discuss): `R_PbPb[_ccbar]_5020_y0_*` |
+| c c̄ | | | to do: finite-$N_c$ quadrupole correction; check against LHCb D⁰ $R_{pPb}$ |
+
+For c c̄ in Pb+Pb, $R_g$ is taken at the J/ψ $x_1$ ($m_T$ with $m = 3.097$ GeV); the pair mass varies, typically 3–4 GeV.
