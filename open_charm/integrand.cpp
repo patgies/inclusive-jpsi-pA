@@ -9,38 +9,60 @@
 
 double SQR(double x) { return x*x; }
 
-// Integrand over vec = (kappa_x, kappa_y, z, k_x, k_y), P = (pt, 0):
-//   kappa = relative momentum (quark p = zP + kappa, antiquark q = (1-z)P - kappa), z = p+/P+, k = from the target
-double integrand(double* vec, size_t dim, void* p)
+// Pair cross section at total momentum (Px, Py), relative momentum kappa (quark p = zP + kappa, antiquark
+// q = (1-z)P - kappa), z = p+/P+, target momentum k, and x1, x2. Returns Xi/(z(1-z)) S S xg, with d^2k/(2pi)^2.
+double PairIntegrand(parameters *par, double Px, double Py, double kapx, double kapy, double z, double kx, double ky,
+                     double x1, double x2, double mt2)
 {
-    parameters *par = (parameters*) p;
-    double kapx = vec[0], kapy = vec[1], z = vec[2], kx = vec[3], ky = vec[4];
-    double m = par->mc, P = par->pt;
-    if (z <= 0 or z >= 1) return 0;
-
-    double D2 = SQR(kapx) + SQR(kapy) + m*m;
-    double M2 = D2 / (z*(1. - z));                  // invariant mass^2 of the pair
-    if (par->mmax > 0 and M2 > SQR(par->mmax)) return 0;
-    double mt = std::sqrt(M2 + P*P);
-    double x1 = mt / par->sqrts * std::exp(par->y);
-    double x2 = mt / par->sqrts * std::exp(-par->y);
+    double m = par->mc;
     if (x1 >= 1) return 0;
     double Y = std::max(0., std::log(0.01 / x2));   // evolution rapidity, x0 = 0.01 (frozen for x2 > x0)
 
     // Hard function Xi/(z(1-z)): sum of Eqs. (15)-(16) of arXiv:1304.2221, with a = q - k, Delta = -kappa
-    double ax = (1. - z)*P - kapx - kx, ay = -kapy - ky;
+    double D2 = SQR(kapx) + SQR(kapy) + m*m;
+    double ax = (1. - z)*Px - kapx - kx, ay = (1. - z)*Py - kapy - ky;
     double A2 = SQR(ax) + SQR(ay) + m*m;
     double c = z*z + SQR(1. - z);
     double vx = ax/A2 + kapx/D2, vy = ay/A2 + kapy/D2, w = 1./A2 - 1./D2;
     double Xi = 8. * (c*(vx*vx + vy*vy) + m*m*w*w);
 
     double S1 = Sk(par, std::sqrt(kx*kx + ky*ky), Y);
-    double S2 = Sk(par, std::sqrt(SQR(P - kx) + ky*ky), Y);
+    double S2 = Sk(par, std::sqrt(SQR(Px - kx) + SQR(Py - ky)), Y);
 
     // alpha_s Nc^2 / (32 pi^2 (Nc^2-1) (2pi)^2), and 1/(2pi)^2 from d^2k
     const double alphas = 0.24, Nc = 3.;
     double pref = alphas*Nc*Nc / (32.*M_PI*M_PI*(Nc*Nc - 1.)*SQR(2.*M_PI)) / SQR(2.*M_PI);
-    return pref * Xi * S1 * S2 * xg(par, x1, mt*mt);
+    return pref * Xi * S1 * S2 * xg(par, x1, mt2);
+}
+
+// Integrand. Pair (default): vec = (kappa_x, kappa_y, z, k_x, k_y) at pair momentum P = (pt, 0) and rapidity y.
+// Single quark (par->single): vec = (p_x, p_y, y_p, k_x, k_y), the antiquark momentum and rapidity, with the quark
+// at q = (pt, 0) and rapidity y: dsigma/d^2q dy_q = int d^2p dy_p dsigma/d^2p d^2q dy_p dy_q (arXiv:1308.1258 Eq. 5)
+double integrand(double* vec, size_t dim, void* p)
+{
+    parameters *par = (parameters*) p;
+    double m = par->mc;
+    if (!par->single)
+    {
+        double kapx = vec[0], kapy = vec[1], z = vec[2], P = par->pt;
+        if (z <= 0 or z >= 1) return 0;
+        double M2 = (SQR(kapx) + SQR(kapy) + m*m) / (z*(1. - z));    // invariant mass^2 of the pair
+        if (par->mmax > 0 and M2 > SQR(par->mmax)) return 0;
+        double mt = std::sqrt(M2 + P*P);
+        double x1 = mt / par->sqrts * std::exp(par->y), x2 = mt / par->sqrts * std::exp(-par->y);
+        return PairIntegrand(par, P, 0, kapx, kapy, z, vec[3], vec[4], x1, x2, mt*mt);
+    }
+
+    // Single quark: + and - momenta of the antiquark p and the quark q give x1, x2 and z = p+/P+
+    double px = vec[0], py = vec[1], yp = vec[2];
+    double mtp = std::sqrt(px*px + py*py + m*m), mtq = std::sqrt(SQR(par->pt) + m*m);
+    double plus = mtp*std::exp(yp) + mtq*std::exp(par->y), minus = mtp*std::exp(-yp) + mtq*std::exp(-par->y);
+    double x1 = plus / par->sqrts, x2 = minus / par->sqrts;
+    double z = mtp*std::exp(yp) / plus;
+    double Px = px + par->pt, Py = py;
+    double kapx = px - z*Px, kapy = py - z*Py;
+    double M2 = (SQR(kapx) + SQR(kapy) + m*m) / (z*(1. - z));
+    return z*(1. - z) * PairIntegrand(par, Px, Py, kapx, kapy, z, vec[3], vec[4], x1, x2, M2 + Px*Px + Py*Py);
 }
 
 // Position of v in the grid g: index i and fraction t between g[i] and g[i+1] (constant outside the grid)

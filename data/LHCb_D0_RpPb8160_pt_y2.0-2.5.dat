@@ -1,0 +1,13 @@
+# LHCb prompt D0 R_pPb vs pT, 2.0 < y* < 2.5 (forward), sqrt(s_NN) = 8.16 TeV
+# arXiv:2205.03936, Supplemental Material Table 4, column (2.0, 2.5) (uncertainty: stat and syst in quadrature)
+# pt_min pt_max R dR
+0 1 0.485 0.041
+1 2 0.557 0.037
+2 3 0.648 0.036
+3 4 0.679 0.038
+4 5 0.697 0.042
+5 6 0.718 0.056
+6 7 0.721 0.056
+7 8 0.777 0.067
+8 9 0.717 0.084
+9 10 0.687 0.070

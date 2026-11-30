@@ -12,6 +12,7 @@ struct parameters
     double mc;               // charm mass [GeV]
     double pt;               // transverse momentum of the pair [GeV]
     double mmax;             // keep only pairs with mass below mmax (0 = all)
+    bool single;             // true: single charm quark at (pt, y), integrated over the antiquark
 
     // S(k) table: sk[i][j] at evolution rapidity Y[i] = ln(x0/x) and ln k = lnk[j]
     std::vector<double> Y, lnk;
