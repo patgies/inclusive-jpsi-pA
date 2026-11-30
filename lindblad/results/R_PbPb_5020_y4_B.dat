@@ -1,5 +1,5 @@
 # Pb+Pb, sqrt(s_NN) = 5020 GeV, y = 4
-# R_AA^CNM(B) = int d^2s T_A(s) T_B(B-s) S / int d^2s T_A T_B, S = local factor of R_PbPb_5020_y4_local.dat
+# R_AA^CNM(B) = int d^2s T_A(s+B/2) T_B(s-B/2) S / int d^2s T_A T_B, S = local factor of R_PbPb_5020_y4_local.dat
 # B[fm]  T_AB[fm^-2](norm. A^2)  R_AA^CNM pT-integrated(0-10GeV): EPPS21  nPDF_down  nPDF_up  mu=m/2  mu=2m  EPS09LO  EPPS21_pT=2
 0.0 316.577 0.5428 0.5072 0.5960 0.5314 0.5430 0.5489 0.5724
 0.5 314.687 0.5431 0.5074 0.5963 0.5317 0.5432 0.5491 0.5726

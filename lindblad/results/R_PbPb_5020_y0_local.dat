@@ -1,6 +1,6 @@
 # Pb+Pb, sqrt(s_NN) = 5020 GeV, y = 0
-# y = 0: neither Pb is dilute; average of the two assignments (A dilute, B dense) and (B dilute, A dense):
-#   S(s) = [S(A T_A(s)) + S(A T_B(b - s))]/2 with S(A T) from the table below. R_AA^CNM(B) is the same as for one assignment (T_A T_B is symmetric under A <-> B)
+# y = 0: neither Pb is dilute; average of the two cases (A dilute, B dense) and (B dilute, A dense):
+#   S(s) = [S(A T_A(s+b/2)) + S(A T_B(s-b/2))]/2 (s from the midpoint between the two centres) with S(A T) from the table below. R_AA^CNM(B) is the same as for one case (T_A T_B is symmetric under A <-> B)
 # Local CNM factor S = R_g(x1) R(A T_B) of prompt J/psi (all channels), dilute Pb with nPDF, dense Pb with CGC
 # For A T_B < 0.61 fm^-2 (beyond the last row): S = R_g, pT-integrated: EPPS21 0.6883  nPDF_down 0.4496  nPDF_up 0.8295  mu=m/2 0.4013  mu=2m 0.7681  EPS09LO 0.7588
 # b_B[fm]  A*T_B[fm^-2]  S_pT-integrated(0-10GeV): EPPS21  nPDF_down  nPDF_up  mu=m/2  mu=2m  EPS09LO   EPPS21 at pT = 0.5  1  1.5  2  2.5  3  3.5  4  4.5  5  5.5  6  7  8  9  10

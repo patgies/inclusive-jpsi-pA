@@ -10,7 +10,7 @@
 #       R_g variations, and at each pT (central)
 #   lindblad/results/R_PbPb_<sqrts>_y<y>_B.dat     : R_AA^CNM(B) = int d^2s T_A T_B S / int d^2s T_A T_B vs the Pb+Pb
 #       impact parameter B, with T_AB = A^2 int d^2s T_A(s) T_B(B - s) (normalized to A^2), N_coll = sigma_NN T_AB
-# At y = 0 neither Pb is dilute: average of the two assignments, S(s) = [S(A T_A(s)) + S(A T_B(b - s))]/2, with
+# At y = 0 neither Pb is dilute: average of the two cases, S(s) = [S(A T_A(s+b/2)) + S(A T_B(s-b/2))]/2 (s from the midpoint between the two centres), with
 # S(A T) from the _local table; R_AA^CNM(B) is unchanged, since T_A T_B is symmetric under A <-> B.
 # R_g variations: EPPS21 at mu = m (central), its 90% CL error, mu = m/2 and 2m, and EPS09 LO at mu = m.
 # Usage (from the repository root, after R_TA.py and Rg.py): python3 lindblad/R_PbPb.py 5020 [ymin ymax] [ccbar]
@@ -74,9 +74,9 @@ for name, (num, den, numv, denv) in ranges.items():
     tag = f"R_PbPb_{sqrts}_y{name}" if species == "jpsi" else f"R_PbPb_ccbar_{sqrts}_y{name}"
     title = f"Pb+Pb, sqrt(s_NN) = {sqrts} GeV, y = {name}" + (f" (rapidities {' '.join(ys)})" if "-" in name else "")
     if float(name.split("-")[0]) == 0 and "-" not in name:
-        title += ("\n# y = 0: neither Pb is dilute; average of the two assignments (A dilute, B dense) and (B dilute,"
-                  " A dense):\n#   S(s) = [S(A T_A(s)) + S(A T_B(b - s))]/2 with S(A T) from the table below."
-                  " R_AA^CNM(B) is the same as for one assignment (T_A T_B is symmetric under A <-> B)")
+        title += ("\n# y = 0: neither Pb is dilute; average of the two cases (A dilute, B dense) and (B dilute,"
+                  " A dense):\n#   S(s) = [S(A T_A(s+b/2)) + S(A T_B(s-b/2))]/2 (s from the midpoint between the two centres) with S(A T) from the table below."
+                  " R_AA^CNM(B) is the same as for one case (T_A T_B is symmetric under A <-> B)")
     # Local S, pT-integrated per variant; at the edge (A T_B < 0.61 fm^-2), S = R_g only
     Sint = {v: pt_integral(pt, numv[v]) / pt_integral(pt, den) for v in VARIANTS}
     edge = {v: (pt_integral(pt, denv[v]) / pt_integral(pt, den))[0] for v in VARIANTS}
@@ -99,7 +99,7 @@ for name, (num, den, numv, denv) in ranges.items():
     edge2 = (denv["EPPS21"][0, i2] / den[0, i2])
     prof["pT=2"] = lambda r: np.where(r <= b[-1], np.interp(r, b, S[:, i2]), edge2)
     with open(f"lindblad/results/{tag}_B.dat", "w") as f:
-        f.write(f"# {title}\n# R_AA^CNM(B) = int d^2s T_A(s) T_B(B-s) S / int d^2s T_A T_B, S = local factor of "
+        f.write(f"# {title}\n# R_AA^CNM(B) = int d^2s T_A(s+B/2) T_B(s-B/2) S / int d^2s T_A T_B, S = local factor of "
                 f"{tag}_local.dat\n")
         f.write("# B[fm]  T_AB[fm^-2](norm. A^2)  R_AA^CNM pT-integrated(0-10GeV): " + "  ".join(VARIANTS)
                 + "  EPPS21_pT=" + f"{pt[i2]:g}\n")
