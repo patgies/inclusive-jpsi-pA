@@ -39,6 +39,7 @@ python3 lindblad/R_PbPb.py 5020 0 0        # y = 0
 python3 lindblad/R_PbPb.py 5020 ccbar      # same for c cbar (also with 0 0)
 python3 lindblad/ccbar_finiteNc.py 5020    # finite-Nc correction for c cbar
 python3 lindblad/D0_RpPb.py                # D0 vs LHCb      -> lindblad/figures/D0_RpPb.pdf
+python3 lindblad/plot_R_PbPb.py 5020       # Pb+Pb plot      -> lindblad/figures/R_PbPb_5020.pdf (from the tables above)
 ```
 
 Output files (in `lindblad/results/`):
