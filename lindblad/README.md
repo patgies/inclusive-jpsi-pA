@@ -59,6 +59,8 @@ The recombination term of the transport needs the number of c c̄ pairs, $N_{c\b
 - Check: p+p at 5.02 TeV, $Y = 0$: $d\sigma_{c\bar c}/dY = 0.54$ mb (LO; data 1.17 mb), cancels in $R$.
 - 8.16 TeV, $Y = 3.25$, centre of Pb: $R_{c\bar c} = 0.34, 0.52, 0.73$ at $P = 1, 2, 4$ GeV (J/ψ: 0.27, 0.43, 0.71).
 
+Finite $N_c$ (`python3 lindblad/ccbar_finiteNc.py 5020`): for the pT-integrated number of pairs the colour sum gives the large-$N_c$ term minus $\frac{1}{N_c^2}[1 - S(r)^2]$ (Kopeliovich–Tarasov in the dilute limit). It lowers the absolute cross section by 13% but changes $R_{c\bar c}$ by only +0.5% to +1.3% (centre of Pb), independent of $y$ and of the pair mass used for $x_2$. Not applied to the tables.
+
 ```bash
 sbatch --exclude=compute-1-14 oberon/run_ccbar_oberon.sh     # results/ccbar_<sqrts>_y<y>/, about 15 s per point
 python3 lindblad/R_TA.py 5020 ccbar                          # lindblad/results/R_TA_ccbar_<sqrts>_y<y>.dat
@@ -73,6 +75,6 @@ python3 lindblad/R_TA.py 5020 ccbar                          # lindblad/results/
 | p+Pb c c̄ | 5.02 TeV | 0–4.5, 1.5 < y < 4 | done (large $N_c$): `R_TA_ccbar_5020_*` |
 | Pb+Pb J/ψ, c c̄ | 5.02 TeV | 2 < y < 4.5 (LHCb) | done: `R_PbPb_5020_y2-4.5_*`, `R_PbPb_ccbar_5020_y2-4.5_*` |
 | Pb+Pb J/ψ, c c̄ | 5.02 TeV | y = 0 | done (average of the two assignments, to discuss): `R_PbPb[_ccbar]_5020_y0_*` |
-| c c̄ | | | to do: finite-$N_c$ quadrupole correction; check against LHCb D⁰ $R_{pPb}$ |
+| c c̄ | | | finite $N_c$: +1% on $R$ (done); LHCb D⁰: theory/data ≈ 1.11 (5 TeV), 1.2 (8.16 TeV); $m_c$ band running |
 
 For c c̄ in Pb+Pb, $R_g$ is taken at the J/ψ $x_1$ ($m_T$ with $m = 3.097$ GeV); the pair mass varies, typically 3–4 GeV.
