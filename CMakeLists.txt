@@ -53,3 +53,19 @@ add_executable(ccbar_open
 )
 target_include_directories(ccbar_open PRIVATE open_charm)
 target_link_libraries(ccbar_open PRIVATE amplitude)
+
+# k_T factorization (kt_factorization/): several projectiles per run (Cuba Vegas)
+add_executable(ccbar_kt kt_factorization/ccbar_kt.cpp kt_factorization/kt.cpp)
+target_include_directories(ccbar_kt PRIVATE kt_factorization)
+target_link_libraries(ccbar_kt PRIVATE amplitude cuba m)
+set_target_properties(ccbar_kt PROPERTIES LINK_FLAGS "-no-pie")
+
+add_executable(jpsi_octet_kt kt_factorization/octet_kt.cpp kt_factorization/kt.cpp)
+target_include_directories(jpsi_octet_kt PRIVATE kt_factorization)
+target_link_libraries(jpsi_octet_kt PRIVATE amplitude cuba m)
+set_target_properties(jpsi_octet_kt PROPERTIES LINK_FLAGS "-no-pie")
+
+add_executable(jpsi_singlet_kt kt_factorization/singlet_kt.cpp kt_factorization/kt.cpp color_singlet/integrand.cpp)
+target_include_directories(jpsi_singlet_kt PRIVATE kt_factorization color_singlet)
+target_link_libraries(jpsi_singlet_kt PRIVATE amplitude cuba m)
+set_target_properties(jpsi_singlet_kt PROPERTIES LINK_FLAGS "-no-pie")

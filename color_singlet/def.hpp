@@ -17,6 +17,10 @@ struct parameters
 };
 
 double Sdip(double r, const parameters* par);
+double besselK(double nu, double x);
+double QuadrupoleFull(double Dr, double Drp, double D1, double D2, double D3, double D4);
+double QuadrupoleLargeNc(double Dr, double Drp, double D1, double D2, double D3, double D4);
+double QuadrupoleApprox(double Dr, double Drp, double D1, double D2, double D3, double D4);
 int integrand(const int *ndim, const double x[], const int *ncomp, double f[], void *userdata);
 
 #endif
